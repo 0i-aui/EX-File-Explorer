@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "TwinTree"
+rootProject.name = "EX File Explorer"
 
 include(":app")
