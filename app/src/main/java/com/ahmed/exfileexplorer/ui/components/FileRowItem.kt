@@ -59,21 +59,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.ahmed.exfileexplorer.data.fs.FormatUtils
 import com.ahmed.exfileexplorer.data.model.FileItem
 import com.ahmed.exfileexplorer.data.model.RootEntryType
@@ -116,11 +118,14 @@ fun FileRowItem(
         index % 2 == 1 -> if (isActivePane) colors.rowAltBg else colors.inactivePaneBg
         else -> Color.Transparent
     }
-    val textAlpha = when {
+    val context = LocalContext.current
+    val contentAlpha = when {
         !isActivePane -> 0.62f
-        item.isHidden -> 0.60f
+        item.isHidden -> 0.62f
         else -> 1f
     }
+    val primaryTextColor = if (contentAlpha < 1f) colors.textPrimary.copy(alpha = contentAlpha) else colors.textPrimary
+    val secondaryTextColor = if (contentAlpha < 1f) colors.textSecondary.copy(alpha = contentAlpha) else colors.textSecondary
 
     val indentUnit = 16.dp
     val guideColor = colors.treeGuide
@@ -167,7 +172,6 @@ fun FileRowItem(
                 top = density.rowVerticalPadding,
                 bottom = density.rowVerticalPadding
             )
-            .alpha(textAlpha)
             .testTag("file_row_${item.id.hashCode()}"),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -198,8 +202,16 @@ fun FileRowItem(
             val (iconVec, tint) = iconAndTintFor(item)
             val showThumb = !isRoot && !item.isDirectory && item.sourceType == SourceType.LOCAL && (item.isImage || item.isVideo)
             if (showThumb) {
+                val thumbRequest = remember(item.path, item.lastModified) {
+                    ImageRequest.Builder(context)
+                        .data(File(item.path))
+                        .size(128, 128)
+                        .crossfade(false)
+                        .memoryCacheKey("${item.path}_${item.lastModified}")
+                        .build()
+                }
                 AsyncImage(
-                    model = File(item.path),
+                    model = thumbRequest,
                     contentDescription = item.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
@@ -208,6 +220,7 @@ fun FileRowItem(
                         .border(0.5.dp, colors.border, RoundedCornerShape(6.dp))
                 )
             } else {
+                val iconTint = if (contentAlpha < 1f) tint.copy(alpha = contentAlpha) else tint
                 Box(
                     modifier = Modifier
                         .size(density.iconSize)
@@ -218,7 +231,7 @@ fun FileRowItem(
                     Icon(
                         imageVector = iconVec,
                         contentDescription = item.name,
-                        tint = tint,
+                        tint = iconTint,
                         modifier = Modifier.size((density.iconSize.value * 0.66f).dp)
                     )
                 }
@@ -251,7 +264,7 @@ fun FileRowItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.name,
-                color = colors.textPrimary,
+                color = primaryTextColor,
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontSize = (14f * density.fontScale).sp,
                     fontWeight = if (item.isDirectory || isRoot) FontWeight.SemiBold else FontWeight.Normal
@@ -264,7 +277,7 @@ fun FileRowItem(
                 item.extraSubtitle?.let { sub ->
                     Text(
                         text = sub,
-                        color = colors.textSecondary,
+                        color = secondaryTextColor,
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = (10.5f * density.fontScale).sp),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -273,6 +286,9 @@ fun FileRowItem(
                 if (item.storageTotal > 0L) {
                     val used = (item.storageTotal - item.storageFree).coerceAtLeast(0L)
                     val fraction = (used.toFloat() / item.storageTotal.toFloat()).coerceIn(0f, 1f)
+                    val storageLabel = remember(item.storageFree, item.storageTotal) {
+                        "${FormatUtils.formatBytes(item.storageFree)} free / ${FormatUtils.formatBytes(item.storageTotal)}"
+                    }
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         LinearProgressIndicator(
@@ -286,23 +302,25 @@ fun FileRowItem(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "${FormatUtils.formatBytes(item.storageFree)} free / ${FormatUtils.formatBytes(item.storageTotal)}",
+                            text = storageLabel,
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = (9.5f * density.fontScale).sp),
-                            color = colors.textSecondary,
+                            color = secondaryTextColor,
                             maxLines = 1
                         )
                     }
                 }
             } else {
-                val meta = if (item.isDirectory) {
-                    val cnt = item.childCount?.let { "$it items" } ?: "Folder"
-                    "$cnt  •  ${FormatUtils.formatDate(item.lastModified)}"
-                } else {
-                    "${FormatUtils.formatBytes(item.size)}  •  ${FormatUtils.formatDate(item.lastModified)}"
+                val meta = remember(item.isDirectory, item.size, item.lastModified, item.childCount) {
+                    if (item.isDirectory) {
+                        val cnt = item.childCount?.let { "$it items" } ?: "Folder"
+                        "$cnt  •  ${FormatUtils.formatDate(item.lastModified)}"
+                    } else {
+                        "${FormatUtils.formatBytes(item.size)}  •  ${FormatUtils.formatDate(item.lastModified)}"
+                    }
                 }
                 Text(
                     text = meta,
-                    color = colors.textSecondary,
+                    color = secondaryTextColor,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = (10.5f * density.fontScale).sp),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

@@ -22,7 +22,7 @@ object LocalFileProvider {
         }
     }
 
-    fun isDeviceRooted(): Boolean {
+    private val cachedIsRooted: Boolean by lazy {
         val paths = listOf(
             "/system/app/Superuser.apk",
             "/sbin/su",
@@ -31,8 +31,10 @@ object LocalFileProvider {
             "/data/local/xbin/su",
             "/data/local/bin/su"
         )
-        return paths.any { runCatching { File(it).exists() }.getOrDefault(false) }
+        paths.any { runCatching { File(it).exists() }.getOrDefault(false) }
     }
+
+    fun isDeviceRooted(): Boolean = cachedIsRooted
 
     fun getPrimaryStorageDir(context: Context): File {
         val ext = Environment.getExternalStorageDirectory()
@@ -230,38 +232,39 @@ object LocalFileProvider {
             return emptyList()
         }
         val out = mutableListOf<FileItem>()
-        val mimeCache = mutableMapOf<String, Boolean>()
 
         fun appendChildren(dir: File, depth: Int, guideMask: Long) {
             if (depth > 8) return // guard against symlink cycles
-            val raw = runCatching { dir.listFiles()?.toList() ?: emptyList() }.getOrDefault(emptyList())
+            val raw = runCatching { dir.listFiles() ?: emptyArray() }.getOrDefault(emptyArray())
             val filtered = raw.filter { file ->
-                (showHidden || !file.name.startsWith(".")) &&
-                    (filter.isBlank() || file.name.contains(filter, ignoreCase = true) || file.isDirectory)
+                val name = file.name
+                (showHidden || !name.startsWith(".")) &&
+                    (filter.isBlank() || name.contains(filter, ignoreCase = true) || file.isDirectory)
             }
             val mapped = filtered.map { file ->
-                val mime = if (file.isDirectory) "inode/directory" else FormatUtils.guessMimeType(file.name)
-                val ext = if (file.isDirectory) "" else file.name.substringAfterLast('.', "").lowercase()
-                val multi = if (file.isDirectory || ext in clearedDefaults) false else {
-                    mimeCache.getOrPut(mime) { FormatUtils.hasMultipleHandlers(context, mime) }
-                }
-                val isZip = !file.isDirectory && ext in setOf("zip", "jar", "apk", "aab", "epub", "docx", "xlsx")
+                val name = file.name
+                val isDir = file.isDirectory
+                val absPath = file.absolutePath
+                val ext = if (isDir) "" else name.substringAfterLast('.', "").lowercase()
+                val mime = if (isDir) "inode/directory" else FormatUtils.guessMimeType(name)
+                val multi = if (isDir || ext in clearedDefaults) false else FormatUtils.getCachedMultipleHandlers(mime)
+                val isZip = !isDir && ext in ZIP_EXTS
                 FileItem(
-                    id = file.absolutePath,
-                    name = file.name,
-                    path = file.absolutePath,
-                    isDirectory = file.isDirectory,
-                    size = if (file.isDirectory) 0L else file.length(),
+                    id = absPath,
+                    name = name,
+                    path = absPath,
+                    isDirectory = isDir,
+                    size = if (isDir) 0L else file.length(),
                     lastModified = file.lastModified(),
-                    permissions = FormatUtils.filePermissions(file),
+                    permissions = "",
                     mimeType = mime,
-                    childCount = if (file.isDirectory) runCatching { file.list()?.size }.getOrNull() else null,
+                    childCount = null,
                     depth = depth,
-                    isExpanded = file.isDirectory && file.absolutePath in expandedPaths,
-                    isChecked = file.absolutePath in checkedPaths,
-                    isHidden = file.name.startsWith("."),
+                    isExpanded = isDir && absPath in expandedPaths,
+                    isChecked = absPath in checkedPaths,
+                    isHidden = name.startsWith("."),
                     hasMultipleHandlers = multi,
-                    isArchive = isZip || ext in setOf("rar", "7z", "tar", "gz"),
+                    isArchive = isZip || ext in OTHER_ARCHIVE_EXTS,
                     sourceType = SourceType.LOCAL
                 )
             }
@@ -280,6 +283,9 @@ object LocalFileProvider {
         appendChildren(rootDir, 0, 0L)
         return out
     }
+
+    private val ZIP_EXTS = setOf("zip", "jar", "apk", "aab", "epub", "docx", "xlsx")
+    private val OTHER_ARCHIVE_EXTS = setOf("rar", "7z", "tar", "gz")
 
     fun isAndroidRestrictedDir(path: String): Boolean {
         return path.contains("/Android/data") || path.contains("/Android/obb")

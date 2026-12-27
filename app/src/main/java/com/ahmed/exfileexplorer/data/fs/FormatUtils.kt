@@ -14,12 +14,18 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.log10
 import kotlin.math.pow
 
 object FormatUtils {
-    private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-    private val dayFormat = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
+    private val dateFormat = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue(): SimpleDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+    }
+    private val dayFormat = object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue(): SimpleDateFormat = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
+    }
+    private val multipleHandlersCache = ConcurrentHashMap<String, Boolean>()
 
     fun formatBytes(bytes: Long): String {
         if (bytes < 0L) return "—"
@@ -32,12 +38,12 @@ object FormatUtils {
 
     fun formatDate(millis: Long): String {
         if (millis <= 0L) return "—"
-        return dateFormat.format(Date(millis))
+        return dateFormat.get()?.format(Date(millis)) ?: "—"
     }
 
     fun formatDay(millis: Long): String {
         if (millis <= 0L) return "Unknown"
-        return dayFormat.format(Date(millis))
+        return dayFormat.get()?.format(Date(millis)) ?: "Unknown"
     }
 
     fun formatDuration(seconds: Long): String {
@@ -131,13 +137,18 @@ object FormatUtils {
         return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     }
 
+    fun getCachedMultipleHandlers(mimeType: String): Boolean =
+        multipleHandlersCache[mimeType] ?: false
+
     fun hasMultipleHandlers(context: Context, mimeType: String): Boolean {
         if (mimeType == "*/*" || mimeType.isBlank()) return false
-        return runCatching {
-            val intent = Intent(Intent.ACTION_VIEW).apply { type = mimeType }
-            val resolved = context.packageManager.queryIntentActivities(intent, 0)
-            resolved.size > 1
-        }.getOrDefault(false)
+        return multipleHandlersCache.getOrPut(mimeType) {
+            runCatching {
+                val intent = Intent(Intent.ACTION_VIEW).apply { type = mimeType }
+                val resolved = context.packageManager.queryIntentActivities(intent, 0)
+                resolved.size > 1
+            }.getOrDefault(false)
+        }
     }
 
     fun uniqueChildFile(dir: File, desiredName: String): File {

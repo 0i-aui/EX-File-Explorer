@@ -11,6 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.ahmed.exfileexplorer.data.model.AppSettings
 import com.ahmed.exfileexplorer.data.model.CenterAction
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 private val Context.twinTreeDataStore by preferencesDataStore(name = "twintree_prefs")
@@ -62,12 +63,12 @@ class PreferencesRepository(private val context: Context) {
             volumeKeyScroll = prefs[Keys.VOLUME_SCROLL] ?: true,
             defaultAppsCleared = prefs[Keys.CLEARED_DEFAULTS] ?: emptySet()
         )
-    }
+    }.distinctUntilChanged()
 
-    val vaultVerifierFlow: Flow<String?> = context.twinTreeDataStore.data.map { it[Keys.VAULT_VERIFIER] }
-    val appLockPinFlow: Flow<String?> = context.twinTreeDataStore.data.map { it[Keys.APP_LOCK_PIN] }
-    val leftPathFlow: Flow<String?> = context.twinTreeDataStore.data.map { it[Keys.LEFT_PATH] }
-    val rightPathFlow: Flow<String?> = context.twinTreeDataStore.data.map { it[Keys.RIGHT_PATH] }
+    val vaultVerifierFlow: Flow<String?> = context.twinTreeDataStore.data.map { it[Keys.VAULT_VERIFIER] }.distinctUntilChanged()
+    val appLockPinFlow: Flow<String?> = context.twinTreeDataStore.data.map { it[Keys.APP_LOCK_PIN] }.distinctUntilChanged()
+    val leftPathFlow: Flow<String?> = context.twinTreeDataStore.data.map { it[Keys.LEFT_PATH] }.distinctUntilChanged()
+    val rightPathFlow: Flow<String?> = context.twinTreeDataStore.data.map { it[Keys.RIGHT_PATH] }.distinctUntilChanged()
 
     suspend fun updateTheme(mode: String) = context.twinTreeDataStore.edit { it[Keys.THEME_MODE] = mode }
     suspend fun updateAccent(key: String) = context.twinTreeDataStore.edit { it[Keys.ACCENT_KEY] = key }

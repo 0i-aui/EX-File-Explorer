@@ -8,7 +8,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,7 +22,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -37,6 +40,8 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SyncAlt
+import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -48,15 +53,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +80,8 @@ import com.ahmed.exfileexplorer.data.model.PaneState
 import com.ahmed.exfileexplorer.data.model.SortField
 import com.ahmed.exfileexplorer.data.model.SourceType
 import com.ahmed.exfileexplorer.ui.theme.LocalTwinTreeColors
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 @Composable
 fun DualPaneWorkspace(
@@ -102,35 +113,61 @@ fun DualPaneWorkspace(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalTwinTreeColors.current
-    val activePane = if (activePaneId == PaneId.LEFT) leftPane else rightPane
-    val inactivePane = if (activePaneId == PaneId.LEFT) rightPane else leftPane
-    var dragAccum by remember { mutableFloatStateOf(0f) }
+    val scope = rememberCoroutineScope()
+
+    // Keep independent scroll state per pane across panel switches and layout toggles
+    val leftListState = rememberLazyListState()
+    val rightListState = rememberLazyListState()
+
+    // In portrait phones, let the user toggle between Stacked Split (both panels visible) and Swipe Pager
+    var portraitSplitMode by rememberSaveable { mutableStateOf(false) }
+
+    val pagerState = rememberPagerState(
+        initialPage = if (activePaneId == PaneId.LEFT) 0 else 1,
+        pageCount = { 2 }
+    )
+
+    val currentActivePaneId by rememberUpdatedState(activePaneId)
+    val isSplitState by rememberUpdatedState(portraitSplitMode)
+
+    // Keep HorizontalPager synchronized when activePaneId changes via button/tab/action
+    LaunchedEffect(activePaneId, portraitSplitMode) {
+        if (!portraitSplitMode) {
+            val target = if (activePaneId == PaneId.LEFT) 0 else 1
+            if (pagerState.currentPage != target) {
+                pagerState.animateScrollToPage(target)
+            }
+        }
+    }
+
+    // Keep activePaneId synchronized when user swipes between Pane A and Pane B
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }
+            .distinctUntilChanged()
+            .collect { page ->
+                if (!isSplitState) {
+                    val targetId = if (page == 0) PaneId.LEFT else PaneId.RIGHT
+                    if (targetId != currentActivePaneId) {
+                        onSelectPane(targetId)
+                    }
+                }
+            }
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .pointerInput(activePaneId) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { dragAccum = 0f },
-                        onHorizontalDrag = { _, dragAmount -> dragAccum += dragAmount },
-                        onDragEnd = {
-                            if (dragAccum > 140f || dragAccum < -140f) {
-                                onSwitchPane()
-                            }
-                            dragAccum = 0f
-                        }
-                    )
-                }
         ) {
-            val isDualVisible = maxWidth >= 600.dp
-            if (isDualVisible) {
+            val isWide = maxWidth >= 600.dp
+            if (isWide) {
                 // Landscape / Tablet: Left Pane | Center Action Ribbon | Right Pane
                 Row(modifier = Modifier.fillMaxSize()) {
                     PaneView(
                         pane = leftPane,
                         isActive = activePaneId == PaneId.LEFT,
+                        listState = leftListState,
                         onFocus = { onSelectPane(PaneId.LEFT) },
                         onGoRoot = { onGoRoot(PaneId.LEFT) },
                         onGoBack = { onGoBack(PaneId.LEFT) },
@@ -149,11 +186,13 @@ fun DualPaneWorkspace(
                         actions = centerActions,
                         isActionEnabled = isActionEnabled,
                         onActionTap = onActionTap,
-                        onActionLongPress = onActionLongPress
+                        onActionLongPress = onActionLongPress,
+                        horizontal = false
                     )
                     PaneView(
                         pane = rightPane,
                         isActive = activePaneId == PaneId.RIGHT,
+                        listState = rightListState,
                         onFocus = { onSelectPane(PaneId.RIGHT) },
                         onGoRoot = { onGoRoot(PaneId.RIGHT) },
                         onGoBack = { onGoBack(PaneId.RIGHT) },
@@ -170,39 +209,110 @@ fun DualPaneWorkspace(
                     )
                 }
             } else {
-                // Portrait: Slim blue-arrow destination bar + Active pane + Outer-edge Center Button Bar
                 Column(modifier = Modifier.fillMaxSize()) {
-                    DestinationBar(
-                        inactivePane = inactivePane,
-                        activeLabel = if (activePaneId == PaneId.LEFT) "A" else "B",
-                        targetLabel = if (activePaneId == PaneId.LEFT) "B" else "A",
-                        onSwitchPane = onSwitchPane,
+                    // Always-visible Panel A | Panel B tab switcher + Split View toggle + Mirror button
+                    PortraitPaneSwitcherBar(
+                        leftPane = leftPane,
+                        rightPane = rightPane,
+                        activePaneId = activePaneId,
+                        isSplitMode = portraitSplitMode,
+                        onSelectPane = { id ->
+                            onSelectPane(id)
+                            if (!portraitSplitMode) {
+                                scope.launch {
+                                    pagerState.animateScrollToPage(if (id == PaneId.LEFT) 0 else 1)
+                                }
+                            }
+                        },
+                        onToggleSplit = { portraitSplitMode = !portraitSplitMode },
                         onSameFolder = onSameFolder
                     )
-                    Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                        PaneView(
-                            pane = activePane,
-                            isActive = true,
-                            onFocus = {},
-                            onGoRoot = { onGoRoot(activePane.id) },
-                            onGoBack = { onGoBack(activePane.id) },
-                            onGoForward = { onGoForward(activePane.id) },
-                            onRefresh = { onRefresh(activePane.id) },
-                            onSortChange = { f, a, ff -> onSortChange(activePane.id, f, a, ff) },
-                            onItemTap = { onItemTap(activePane.id, it) },
-                            onItemLongPress = { onItemLongPress(activePane.id, it) },
-                            onToggleExpand = { onToggleExpand(activePane.id, it) },
-                            onToggleCheck = { onToggleCheck(activePane.id, it) },
-                            onOpenSearch = onOpenSearch,
-                            onGrantStorage = onGrantStorage,
-                            modifier = Modifier.weight(1f)
-                        )
-                        CenterButtonBar(
-                            actions = centerActions,
-                            isActionEnabled = isActionEnabled,
-                            onActionTap = onActionTap,
-                            onActionLongPress = onActionLongPress
-                        )
+
+                    if (portraitSplitMode) {
+                        // Stacked Split Mode: Both panels visible at once with horizontal action bar in middle!
+                        Column(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            PaneView(
+                                pane = leftPane,
+                                isActive = activePaneId == PaneId.LEFT,
+                                listState = leftListState,
+                                onFocus = { onSelectPane(PaneId.LEFT) },
+                                onGoRoot = { onGoRoot(PaneId.LEFT) },
+                                onGoBack = { onGoBack(PaneId.LEFT) },
+                                onGoForward = { onGoForward(PaneId.LEFT) },
+                                onRefresh = { onRefresh(PaneId.LEFT) },
+                                onSortChange = { f, a, ff -> onSortChange(PaneId.LEFT, f, a, ff) },
+                                onItemTap = { onItemTap(PaneId.LEFT, it) },
+                                onItemLongPress = { onItemLongPress(PaneId.LEFT, it) },
+                                onToggleExpand = { onToggleExpand(PaneId.LEFT, it) },
+                                onToggleCheck = { onToggleCheck(PaneId.LEFT, it) },
+                                onOpenSearch = onOpenSearch,
+                                onGrantStorage = onGrantStorage,
+                                modifier = Modifier.weight(1f).fillMaxWidth()
+                            )
+                            CenterButtonBar(
+                                actions = centerActions,
+                                isActionEnabled = isActionEnabled,
+                                onActionTap = onActionTap,
+                                onActionLongPress = onActionLongPress,
+                                horizontal = true
+                            )
+                            PaneView(
+                                pane = rightPane,
+                                isActive = activePaneId == PaneId.RIGHT,
+                                listState = rightListState,
+                                onFocus = { onSelectPane(PaneId.RIGHT) },
+                                onGoRoot = { onGoRoot(PaneId.RIGHT) },
+                                onGoBack = { onGoBack(PaneId.RIGHT) },
+                                onGoForward = { onGoForward(PaneId.RIGHT) },
+                                onRefresh = { onRefresh(PaneId.RIGHT) },
+                                onSortChange = { f, a, ff -> onSortChange(PaneId.RIGHT, f, a, ff) },
+                                onItemTap = { onItemTap(PaneId.RIGHT, it) },
+                                onItemLongPress = { onItemLongPress(PaneId.RIGHT, it) },
+                                onToggleExpand = { onToggleExpand(PaneId.RIGHT, it) },
+                                onToggleCheck = { onToggleCheck(PaneId.RIGHT, it) },
+                                onOpenSearch = onOpenSearch,
+                                onGrantStorage = onGrantStorage,
+                                modifier = Modifier.weight(1f).fillMaxWidth()
+                            )
+                        }
+                    } else {
+                        // Single / Swipe Pager Mode: smooth native HorizontalPager keeping BOTH panes alive in memory
+                        Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            HorizontalPager(
+                                state = pagerState,
+                                beyondViewportPageCount = 1,
+                                modifier = Modifier.weight(1f).fillMaxHeight()
+                            ) { page ->
+                                val pane = if (page == 0) leftPane else rightPane
+                                val id = if (page == 0) PaneId.LEFT else PaneId.RIGHT
+                                val listState = if (page == 0) leftListState else rightListState
+                                PaneView(
+                                    pane = pane,
+                                    isActive = activePaneId == id,
+                                    listState = listState,
+                                    onFocus = { onSelectPane(id) },
+                                    onGoRoot = { onGoRoot(id) },
+                                    onGoBack = { onGoBack(id) },
+                                    onGoForward = { onGoForward(id) },
+                                    onRefresh = { onRefresh(id) },
+                                    onSortChange = { f, a, ff -> onSortChange(id, f, a, ff) },
+                                    onItemTap = { onItemTap(id, it) },
+                                    onItemLongPress = { onItemLongPress(id, it) },
+                                    onToggleExpand = { onToggleExpand(id, it) },
+                                    onToggleCheck = { onToggleCheck(id, it) },
+                                    onOpenSearch = onOpenSearch,
+                                    onGrantStorage = onGrantStorage,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                            CenterButtonBar(
+                                actions = centerActions,
+                                isActionEnabled = isActionEnabled,
+                                onActionTap = onActionTap,
+                                onActionLongPress = onActionLongPress,
+                                horizontal = false
+                            )
+                        }
                     }
                 }
             }
@@ -258,52 +368,53 @@ fun DualPaneWorkspace(
 }
 
 @Composable
-private fun DestinationBar(
-    inactivePane: PaneState,
-    activeLabel: String,
-    targetLabel: String,
-    onSwitchPane: () -> Unit,
+private fun PortraitPaneSwitcherBar(
+    leftPane: PaneState,
+    rightPane: PaneState,
+    activePaneId: PaneId,
+    isSplitMode: Boolean,
+    onSelectPane: (PaneId) -> Unit,
+    onToggleSplit: () -> Unit,
     onSameFolder: () -> Unit
 ) {
     val colors = LocalTwinTreeColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.destinationBarBg)
-            .clickable(onClick = onSwitchPane)
-            .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
+            .background(colors.ribbonBg)
+            .border(width = 0.5.dp, color = colors.border)
+            .padding(start = 6.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)
             .testTag("destination_bar"),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(4.dp))
-                .background(colors.accent)
-                .padding(horizontal = 5.dp, vertical = 1.dp)
+        PaneTabChip(
+            label = "A",
+            title = leftPane.currentTitle,
+            selectedCount = leftPane.selectedCount,
+            isActive = activePaneId == PaneId.LEFT,
+            onClick = { onSelectPane(PaneId.LEFT) },
+            modifier = Modifier.weight(1f).testTag("tab_pane_left")
+        )
+        PaneTabChip(
+            label = "B",
+            title = rightPane.currentTitle,
+            selectedCount = rightPane.selectedCount,
+            isActive = activePaneId == PaneId.RIGHT,
+            onClick = { onSelectPane(PaneId.RIGHT) },
+            modifier = Modifier.weight(1f).testTag("tab_pane_right")
+        )
+        IconButton(
+            onClick = onToggleSplit,
+            modifier = Modifier.testTag("toggle_split_view_btn")
         ) {
-            Text(
-                text = activeLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimary,
-                fontWeight = FontWeight.Bold
+            Icon(
+                imageVector = if (isSplitMode) Icons.Outlined.ViewCarousel else Icons.Outlined.ViewAgenda,
+                contentDescription = if (isSplitMode) "Switch to swipe mode" else "Show both panes (Split view)",
+                tint = if (isSplitMode) colors.accent else colors.textSecondary,
+                modifier = Modifier.size(20.dp)
             )
         }
-        Spacer(modifier = Modifier.width(6.dp))
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-            contentDescription = "Destination pane arrow",
-            tint = colors.accent,
-            modifier = Modifier.size(16.dp)
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text = "$targetLabel: ${inactivePane.currentTitle}",
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.5.sp),
-            color = colors.destinationBarFg,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
         IconButton(
             onClick = onSameFolder,
             modifier = Modifier.testTag("same_folder_btn")
@@ -311,10 +422,61 @@ private fun DestinationBar(
             Icon(
                 imageVector = Icons.Outlined.SyncAlt,
                 contentDescription = "Mirror same folder",
-                tint = colors.destinationBarFg,
-                modifier = Modifier.size(18.dp)
+                tint = colors.textSecondary,
+                modifier = Modifier.size(19.dp)
             )
         }
+    }
+}
+
+@Composable
+private fun PaneTabChip(
+    label: String,
+    title: String,
+    selectedCount: Int,
+    isActive: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalTwinTreeColors.current
+    val bg = if (isActive) colors.accent.copy(alpha = if (colors.isDark) 0.24f else 0.14f) else Color.Transparent
+    val borderColor = if (isActive) colors.accent else colors.border
+    Row(
+        modifier = modifier
+            .height(38.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(bg)
+            .border(width = if (isActive) 1.dp else 0.5.dp, color = borderColor, shape = RoundedCornerShape(9.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(18.dp)
+                .clip(RoundedCornerShape(5.dp))
+                .background(if (isActive) colors.accent else colors.border),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isActive) MaterialTheme.colorScheme.onPrimary else colors.textSecondary
+            )
+        }
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = if (selectedCount > 0) "$title ($selectedCount)" else title,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontSize = 12.sp,
+                fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal
+            ),
+            color = if (isActive) colors.textPrimary else colors.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -322,6 +484,7 @@ private fun DestinationBar(
 private fun PaneView(
     pane: PaneState,
     isActive: Boolean,
+    listState: LazyListState,
     onFocus: () -> Unit,
     onGoRoot: () -> Unit,
     onGoBack: () -> Unit,
@@ -381,7 +544,7 @@ private fun PaneView(
                 val subtitle = when {
                     pane.selectedCount > 0 -> "${pane.selectedCount} selected"
                     pane.sourceType == SourceType.ROOT_LIST -> "${pane.items.size} locations"
-                    pane.sourceType == SourceType.ZIP -> "ZIP archive"
+                    pane.sourceType == SourceType.ZIP -> "Archive"
                     else -> pane.currentPath
                 }
                 Text(
@@ -466,7 +629,7 @@ private fun PaneView(
 
         // Pane Body
         when {
-            pane.isLoading -> {
+            pane.isLoading && pane.items.isEmpty() -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = colors.accent, modifier = Modifier.size(28.dp))
                 }
@@ -506,10 +669,20 @@ private fun PaneView(
                 }
             }
             else -> {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize()
+                ) {
                     itemsIndexed(
                         items = pane.items,
-                        key = { _, it -> "${pane.id.name}_${it.id}" }
+                        key = { _, it -> "${pane.id.name}_${it.id}" },
+                        contentType = { _, it ->
+                            when {
+                                it.sourceType == SourceType.ROOT_LIST -> 0
+                                it.isDirectory -> 1
+                                else -> 2
+                            }
+                        }
                     ) { index, item ->
                         FileRowItem(
                             item = item,
@@ -522,7 +695,9 @@ private fun PaneView(
                             onToggleCheck = { onToggleCheck(item) }
                         )
                     }
-                    item { Spacer(modifier = Modifier.height(48.dp)) }
+                    item(key = "${pane.id.name}_bottom_spacer") {
+                        Spacer(modifier = Modifier.height(48.dp))
+                    }
                 }
             }
         }

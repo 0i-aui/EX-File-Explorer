@@ -202,7 +202,8 @@ private fun TwinTreeRoot(vm: MainViewModel) {
         }
 
         // Back button pops overlays first, then active pane history
-        BackHandler(enabled = overlayStack.isNotEmpty() || vm.activePane().sourceType != SourceType.ROOT_LIST) {
+        val currentActivePaneState = if (activePaneId == com.ahmed.exfileexplorer.data.model.PaneId.LEFT) leftPane else rightPane
+        BackHandler(enabled = overlayStack.isNotEmpty() || currentActivePaneState.sourceType != SourceType.ROOT_LIST) {
             if (!vm.popOverlay()) {
                 vm.navigateBack(activePaneId)
             }
@@ -704,7 +705,7 @@ private fun AppLockGate(onUnlock: (String) -> Boolean) {
         ) {
             Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(12.dp))
-            Text("TwinTree Locked", style = MaterialTheme.typography.titleLarge)
+            Text("EX File Explorer Locked", style = MaterialTheme.typography.titleLarge)
             Spacer(modifier = Modifier.height(14.dp))
             OutlinedTextField(
                 value = pin,

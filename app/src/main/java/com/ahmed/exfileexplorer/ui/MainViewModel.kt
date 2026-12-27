@@ -48,7 +48,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -122,6 +124,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var activeTransferJob: Job? = null
     private var folderSizeJob: Job? = null
+    private var leftLoadJob: Job? = null
+    private var rightLoadJob: Job? = null
+    private var lastSavedLeft: String? = null
+    private var lastSavedRight: String? = null
+
+    private fun launchPaneJob(id: PaneId, block: suspend () -> Unit) {
+        if (id == PaneId.LEFT) {
+            leftLoadJob?.cancel()
+            leftLoadJob = viewModelScope.launch { block() }
+        } else {
+            rightLoadJob?.cancel()
+            rightLoadJob = viewModelScope.launch { block() }
+        }
+    }
 
     init {
         viewModelScope.launch {
@@ -133,6 +149,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             val savedLeft = prefs.leftPathFlow.first()
             val savedRight = prefs.rightPathFlow.first()
+            lastSavedLeft = savedLeft
+            lastSavedRight = savedRight
 
             val defaultDir = LocalFileProvider.getPrimaryStorageDir(app).absolutePath
             if (!savedLeft.isNullOrBlank() && savedLeft != PaneState.ROOT_LIST_PATH && File(savedLeft).exists()) {
@@ -146,17 +164,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 navigatePane(PaneId.RIGHT, defaultDir, SourceType.LOCAL, pushHistory = false)
             }
         }
-        // Keep root list reactive when favorites, trash, servers, or hidden root entries change
+        // Keep root list reactive ONLY when visible root inputs actually change
         viewModelScope.launch {
-            favorites.collect { refreshIfRoot(PaneId.LEFT); refreshIfRoot(PaneId.RIGHT) }
+            favorites.dropFirstSafe().collect { refreshIfRoot(PaneId.LEFT); refreshIfRoot(PaneId.RIGHT) }
         }
         viewModelScope.launch {
-            trashItems.collect { refreshIfRoot(PaneId.LEFT); refreshIfRoot(PaneId.RIGHT) }
+            trashItems.dropFirstSafe().collect { refreshIfRoot(PaneId.LEFT); refreshIfRoot(PaneId.RIGHT) }
         }
         viewModelScope.launch {
-            settings.collect {
+            settings.map { it.hiddenRootIds }.distinctUntilChanged().dropFirstSafe().collect {
                 refreshIfRoot(PaneId.LEFT)
                 refreshIfRoot(PaneId.RIGHT)
+            }
+        }
+    }
+
+    private fun <T> kotlinx.coroutines.flow.Flow<T>.dropFirstSafe(): kotlinx.coroutines.flow.Flow<T> {
+        var skipped = false
+        return kotlinx.coroutines.flow.flow {
+            collect { value ->
+                if (!skipped) {
+                    skipped = true
+                } else {
+                    emit(value)
+                }
             }
         }
     }
@@ -210,28 +241,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun loadRootList(id: PaneId) {
-        val s = settings.value
-        val items = LocalFileProvider.buildRootList(
-            context = app,
-            hiddenRootIds = s.hiddenRootIds,
-            favorites = favorites.value,
-            trashCount = trashItems.value.size,
-            serverCount = servers.value.size
-        )
-        updatePane(id) {
-            it.copy(
-                currentPath = PaneState.ROOT_LIST_PATH,
-                currentTitle = "Locations",
-                sourceType = SourceType.ROOT_LIST,
-                archiveContainerPath = null,
-                items = items,
-                checkedPaths = emptySet(),
-                expandedPaths = emptySet(),
-                isLoading = false,
-                errorMessage = null
-            )
+        launchPaneJob(id) {
+            val s = settings.value
+            val favs = favorites.value
+            val trashCnt = trashItems.value.size
+            val srvCnt = servers.value.size
+            val items = withContext(Dispatchers.IO) {
+                LocalFileProvider.buildRootList(
+                    context = app,
+                    hiddenRootIds = s.hiddenRootIds,
+                    favorites = favs,
+                    trashCount = trashCnt,
+                    serverCount = srvCnt
+                )
+            }
+            updatePane(id) {
+                it.copy(
+                    currentPath = PaneState.ROOT_LIST_PATH,
+                    currentTitle = "Locations",
+                    sourceType = SourceType.ROOT_LIST,
+                    archiveContainerPath = null,
+                    items = items,
+                    checkedPaths = emptySet(),
+                    expandedPaths = emptySet(),
+                    isLoading = false,
+                    errorMessage = null
+                )
+            }
+            persistPanePaths()
         }
-        persistPanePaths()
     }
 
     fun navigatePane(
@@ -291,12 +329,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _safPermissionHint.value = path
         }
 
-        viewModelScope.launch {
-            updatePane(id) { it.copy(isLoading = true, errorMessage = null) }
+        launchPaneJob(id) {
             val dir = File(path)
             val s = settings.value
-            val items = withContext(Dispatchers.IO) {
-                LocalFileProvider.loadTree(
+            val (items, canRead) = withContext(Dispatchers.IO) {
+                val list = LocalFileProvider.loadTree(
                     context = app,
                     rootPath = path,
                     expandedPaths = emptySet(),
@@ -306,8 +343,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     checkedPaths = emptySet(),
                     clearedDefaults = s.defaultAppsCleared
                 )
+                list to (dir.exists() && dir.canRead())
             }
-            val canRead = dir.exists() && dir.canRead()
             val title = customTitle ?: dir.name.ifBlank { "/" }
             updatePane(id) {
                 it.copy(
@@ -444,7 +481,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             else -> {
-                viewModelScope.launch {
+                launchPaneJob(id) {
                     val s = settings.value
                     val items = withContext(Dispatchers.IO) {
                         LocalFileProvider.loadTree(
@@ -1600,8 +1637,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun persistPanePaths() {
+        val l = _leftPane.value.currentPath
+        val r = _rightPane.value.currentPath
+        if (l == lastSavedLeft && r == lastSavedRight) return
+        lastSavedLeft = l
+        lastSavedRight = r
         viewModelScope.launch {
-            prefs.savePanePaths(_leftPane.value.currentPath, _rightPane.value.currentPath)
+            prefs.savePanePaths(l, r)
         }
     }
 
