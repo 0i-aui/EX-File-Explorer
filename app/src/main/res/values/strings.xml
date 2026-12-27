@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TwinTree</string>
+    <string name="tagline">Dual-pane tree file manager</string>
+
+    <!-- Panes & Navigation -->
+    <string name="pane_left">Pane A</string>
+    <string name="pane_right">Pane B</string>
+    <string name="root_title">Locations</string>
+    <string name="destination_prefix">Target</string>
+    <string name="same_folder">Same folder</string>
+    <string name="switch_pane">Switch</string>
+    <string name="go_up">Up</string>
+    <string name="back">Back</string>
+    <string name="forward">Forward</string>
+    <string name="refresh">Refresh</string>
+    <string name="empty_folder">Empty folder</string>
+    <string name="empty_folder_hint">Use More → New folder or copy items from the other pane.</string>
+    <string name="permission_needed">Storage access needed</string>
+    <string name="grant_access">Grant Access</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm">Confirm</string>
+    <string name="ok">OK</string>
+    <string name="close">Close</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="apply">Apply</string>
+    <string name="add">Add</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="restore">Restore</string>
+    <string name="create">Create</string>
+    <string name="open">Open</string>
+    <string name="open_with">Open with</string>
+    <string name="done">Done</string>
+    <string name="clear">Clear</string>
+    <string name="reset">Reset</string>
+    <string name="none">None</string>
+
+    <!-- Center Button Bar Actions -->
+    <string name="action_info">Info</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_move">Move</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_zip">Zip</string>
+    <string name="action_share">Share</string>
+    <string name="action_more">More</string>
+    <string name="action_new_folder">New Folder</string>
+    <string name="action_new_file">New File</string>
+    <string name="action_switch">Switch</string>
+    <string name="action_same_folder">Same</string>
+    <string name="action_select_all">Mark All</string>
+    <string name="action_invert">Invert</string>
+    <string name="action_search">Search</string>
+    <string name="action_favorites">Favorites</string>
+    <string name="action_disk_map">Disk Map</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_extract">Extract</string>
+    <string name="action_duplicate">Duplicate</string>
+    <string name="action_batch_rename">Batch Ren</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_configure_bar">Configure Bar</string>
+    <string name="action_gallery">Gallery</string>
+    <string name="action_quick_settings">Quick</string>
+    <string name="action_cut">Cut</string>
+    <string name="action_paste">Paste</string>
+
+    <!-- Root Entries -->
+    <string name="root_internal">Internal storage</string>
+    <string name="root_sdcard">Memory card</string>
+    <string name="root_usb">USB storage</string>
+    <string name="root_root">Root</string>
+    <string name="root_recent">Recent files</string>
+    <string name="root_photos">Photos</string>
+    <string name="root_videos">Videos</string>
+    <string name="root_music">Music</string>
+    <string name="root_documents">Documents</string>
+    <string name="root_downloads">Downloads</string>
+    <string name="root_lan">LAN (SMB)</string>
+    <string name="root_ftp">FTP / FTPS</string>
+    <string name="root_cloud">Web storage</string>
+    <string name="root_apps">App manager</string>
+    <string name="root_sftp">SSH File Transfer</string>
+    <string name="root_wifi">WiFi file sharing</string>
+    <string name="root_dlna">DLNA / UPnP</string>
+    <string name="root_vault">Vault</string>
+    <string name="root_sync">File sync</string>
+    <string name="root_git">Git</string>
+    <string name="root_trash">Recycle bin</string>
+    <string name="section_favorites">Favorites</string>
+    <string name="section_collections">Collections</string>
+    <string name="section_network">Network &amp; Cloud</string>
+    <string name="section_tools">Tools &amp; Security</string>
+    <string name="section_storage">Storage</string>
+
+    <!-- Selection -->
+    <string name="mark_all">Mark all</string>
+    <string name="unmark_all">Unmark all</string>
+    <string name="invert_marking">Invert marking</string>
+    <string name="mark_by_pattern">Mark by pattern…</string>
+    <string name="mark_newer_than">Mark newer than…</string>
+    <string name="mark_larger_than">Mark larger than…</string>
+    <string name="selected_count">%1$d selected</string>
+
+    <!-- Context Menu -->
+    <string name="ctx_copy_to_other">Copy to other pane</string>
+    <string name="ctx_move_to_other">Move to other pane</string>
+    <string name="ctx_copy_clip">Copy to clipboard</string>
+    <string name="ctx_cut_clip">Cut to clipboard</string>
+    <string name="ctx_duplicate">Duplicate</string>
+    <string name="ctx_compress_zip">Compress to ZIP</string>
+    <string name="ctx_extract_here">Extract here</string>
+    <string name="ctx_extract_other">Extract to other pane</string>
+    <string name="ctx_properties">Properties</string>
+    <string name="ctx_add_favorite">Add to favorites</string>
+    <string name="ctx_open_as_zip">Open as ZIP</string>
+    <string name="ctx_clear_default">Clear default app</string>
+    <string name="ctx_open_hex">Open in Hex viewer</string>
+    <string name="ctx_open_text">Open in Text editor</string>
+    <string name="ctx_open_sqlite">Open as SQLite DB</string>
+    <string name="ctx_open_apk">Inspect APK</string>
+    <string name="ctx_calc_size">Calculate folder size</string>
+    <string name="ctx_open_disk_map">Analyze in Disk Map</string>
+    <string name="ctx_open_git">Open as Git repo</string>
+
+    <!-- Conflicts & Progress -->
+    <string name="confirm_copy_title">Copy items</string>
+    <string name="confirm_move_title">Move items</string>
+    <string name="confirm_delete_title">Delete items</string>
+    <string name="move_to_trash">Move to Recycle Bin</string>
+    <string name="delete_permanently">Delete permanently</string>
+    <string name="conflict_overwrite">Overwrite</string>
+    <string name="conflict_skip">Skip</string>
+    <string name="conflict_rename">Auto-rename</string>
+    <string name="apply_to_all">Apply to all</string>
+    <string name="hide_to_bg">Run in background</string>
+    <string name="collecting_files">Collecting files…</string>
+
+    <!-- Viewers -->
+    <string name="viewer_image">Image Viewer</string>
+    <string name="viewer_gallery">Gallery</string>
+    <string name="viewer_text">Text Editor</string>
+    <string name="viewer_html">HTML Viewer</string>
+    <string name="viewer_pdf">PDF Viewer</string>
+    <string name="viewer_audio">Audio Player</string>
+    <string name="viewer_video">Video Player</string>
+    <string name="viewer_hex">Hex Editor</string>
+    <string name="viewer_sqlite">SQLite Viewer</string>
+    <string name="viewer_apk">APK Inspector</string>
+    <string name="slideshow">Slideshow</string>
+    <string name="set_wallpaper">Set wallpaper</string>
+    <string name="rotate_left">Rotate</string>
+    <string name="exif_details">EXIF details</string>
+
+    <!-- Tools -->
+    <string name="tool_disk_map">Disk Map</string>
+    <string name="tool_app_manager">App Manager</string>
+    <string name="tool_wifi_share">WiFi File Sharing</string>
+    <string name="tool_vault">Encrypted Vault</string>
+    <string name="tool_sync">File Sync</string>
+    <string name="tool_git">Git Inspector</string>
+    <string name="tool_recycle_bin">Recycle Bin</string>
+    <string name="tool_favorites">Favorites</string>
+    <string name="tool_servers">Network &amp; Cloud</string>
+    <string name="tool_ssh">SSH Terminal</string>
+    <string name="tool_search">Search Files</string>
+    <string name="tool_settings">Settings</string>
+    <string name="tool_storage_access">Storage Permissions</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_black">AMOLED Black</string>
+    <string name="settings_accent">Accent color</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_font_size">Font size</string>
+    <string name="settings_icon_size">Icon size</string>
+    <string name="settings_row_density">Row density</string>
+    <string name="settings_show_hidden">Show hidden files</string>
+    <string name="settings_clipboard_bar">Show clipboard bar</string>
+    <string name="settings_hidden_roots">Visible root entries</string>
+    <string name="settings_root_mode">Root mode (advanced)</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_shortcuts">Keyboard shortcuts</string>
+    <string name="settings_privacy_note">No ads, no analytics, no tracking. All features unlocked.</string>
+    <string name="settings_sort">Sort</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_date">Date</string>
+    <string name="sort_type">Type</string>
+    <string name="folders_first">Folders first</string>
+</resources>

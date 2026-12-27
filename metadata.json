@@ -1,0 +1,6 @@
+{
+  "name": "TwinTree",
+  "description": "Dual-pane tree file manager with center action ribbon, archive browsing, viewers, network clients, encrypted vault, disk map, and full RTL Arabic/English support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

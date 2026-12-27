@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TwinTree</string>
+    <string name="tagline">مدير ملفات شجري ثنائي اللوحة</string>
+
+    <!-- Panes & Navigation -->
+    <string name="pane_left">اللوحة أ</string>
+    <string name="pane_right">اللوحة ب</string>
+    <string name="root_title">المواقع</string>
+    <string name="destination_prefix">الوجهة</string>
+    <string name="same_folder">نفس المجلد</string>
+    <string name="switch_pane">تبديل</string>
+    <string name="go_up">أعلى</string>
+    <string name="back">رجوع</string>
+    <string name="forward">تقدم</string>
+    <string name="refresh">تحديث</string>
+    <string name="empty_folder">مجلد فارغ</string>
+    <string name="empty_folder_hint">استخدم المزيد ← مجلد جديد أو انسخ عناصر من اللوحة الأخرى.</string>
+    <string name="permission_needed">مطلوب إذن الوصول للتخزين</string>
+    <string name="grant_access">منح الإذن</string>
+    <string name="cancel">إلغاء</string>
+    <string name="confirm">تأكيد</string>
+    <string name="ok">موافق</string>
+    <string name="close">إغلاق</string>
+    <string name="save">حفظ</string>
+    <string name="saved">تم الحفظ</string>
+    <string name="apply">تطبيق</string>
+    <string name="add">إضافة</string>
+    <string name="edit">تعديل</string>
+    <string name="delete">حذف</string>
+    <string name="restore">استعادة</string>
+    <string name="create">إنشاء</string>
+    <string name="open">فتح</string>
+    <string name="open_with">فتح باستخدام</string>
+    <string name="done">تم</string>
+    <string name="clear">مسح</string>
+    <string name="reset">إعادة ضبط</string>
+    <string name="none">بلا</string>
+
+    <!-- Center Button Bar Actions -->
+    <string name="action_info">معلومات</string>
+    <string name="action_rename">إعادة اسم</string>
+    <string name="action_copy">نسخ</string>
+    <string name="action_move">نقل</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_zip">ضغط</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_more">المزيد</string>
+    <string name="action_new_folder">مجلد جديد</string>
+    <string name="action_new_file">ملف جديد</string>
+    <string name="action_switch">تبديل</string>
+    <string name="action_same_folder">نفسه</string>
+    <string name="action_select_all">تحديد الكل</string>
+    <string name="action_invert">عكس</string>
+    <string name="action_search">بحث</string>
+    <string name="action_favorites">المفضلة</string>
+    <string name="action_disk_map">خريطة القرص</string>
+    <string name="action_refresh">تحديث</string>
+    <string name="action_extract">استخراج</string>
+    <string name="action_duplicate">تكرار</string>
+    <string name="action_batch_rename">تسمية مجمعة</string>
+    <string name="action_settings">الإعدادات</string>
+    <string name="action_configure_bar">تخصيص الشريط</string>
+    <string name="action_gallery">المعرض</string>
+    <string name="action_quick_settings">سريع</string>
+    <string name="action_cut">قص</string>
+    <string name="action_paste">لصق</string>
+
+    <!-- Root Entries -->
+    <string name="root_internal">التخزين الداخلي</string>
+    <string name="root_sdcard">بطاقة الذاكرة</string>
+    <string name="root_usb">تخزين USB</string>
+    <string name="root_root">الجذر (Root)</string>
+    <string name="root_recent">الملفات الحديثة</string>
+    <string name="root_photos">الصور</string>
+    <string name="root_videos">الفيديو</string>
+    <string name="root_music">الموسيقى</string>
+    <string name="root_documents">المستندات</string>
+    <string name="root_downloads">التنزيلات</string>
+    <string name="root_lan">الشبكة المحلية (SMB)</string>
+    <string name="root_ftp">FTP / FTPS</string>
+    <string name="root_cloud">التخزين السحابي</string>
+    <string name="root_apps">مدير التطبيقات</string>
+    <string name="root_sftp">نقل ملفات SSH</string>
+    <string name="root_wifi">مشاركة WiFi</string>
+    <string name="root_dlna">DLNA / UPnP</string>
+    <string name="root_vault">الخزنة المشفرة</string>
+    <string name="root_sync">مزامنة الملفات</string>
+    <string name="root_git">مستودعات Git</string>
+    <string name="root_trash">سلة المحذوفات</string>
+    <string name="section_favorites">المفضلة</string>
+    <string name="section_collections">المجموعات</string>
+    <string name="section_network">الشبكة والسحابة</string>
+    <string name="section_tools">الأدوات والأمان</string>
+    <string name="section_storage">التخزين</string>
+
+    <!-- Selection -->
+    <string name="mark_all">تحديد الكل</string>
+    <string name="unmark_all">إلغاء التحديد</string>
+    <string name="invert_marking">عكس التحديد</string>
+    <string name="mark_by_pattern">تحديد بنمط…</string>
+    <string name="mark_newer_than">تحديد الأحدث من…</string>
+    <string name="mark_larger_than">تحديد الأكبر من…</string>
+    <string name="selected_count">%1$d محدد</string>
+
+    <!-- Context Menu -->
+    <string name="ctx_copy_to_other">نسخ للوحة الأخرى</string>
+    <string name="ctx_move_to_other">نقل للوحة الأخرى</string>
+    <string name="ctx_copy_clip">نسخ إلى الحافظة</string>
+    <string name="ctx_cut_clip">قص إلى الحافظة</string>
+    <string name="ctx_duplicate">تكرار</string>
+    <string name="ctx_compress_zip">ضغط إلى ZIP</string>
+    <string name="ctx_extract_here">استخراج هنا</string>
+    <string name="ctx_extract_other">استخراج للوحة الأخرى</string>
+    <string name="ctx_properties">الخصائص</string>
+    <string name="ctx_add_favorite">إضافة للمفضلة</string>
+    <string name="ctx_open_as_zip">فتح كـ ZIP</string>
+    <string name="ctx_clear_default">مسح التطبيق الافتراضي</string>
+    <string name="ctx_open_hex">فتح في محرر Hex</string>
+    <string name="ctx_open_text">فتح في محرر النص</string>
+    <string name="ctx_open_sqlite">فتح كقاعدة SQLite</string>
+    <string name="ctx_open_apk">فحص APK</string>
+    <string name="ctx_calc_size">حساب حجم المجلد</string>
+    <string name="ctx_open_disk_map">تحليل في خريطة القرص</string>
+    <string name="ctx_open_git">فتح كمستودع Git</string>
+
+    <!-- Conflicts & Progress -->
+    <string name="confirm_copy_title">نسخ العناصر</string>
+    <string name="confirm_move_title">نقل العناصر</string>
+    <string name="confirm_delete_title">حذف العناصر</string>
+    <string name="move_to_trash">نقل إلى سلة المحذوفات</string>
+    <string name="delete_permanently">حذف نهائي</string>
+    <string name="conflict_overwrite">استبدال</string>
+    <string name="conflict_skip">تخطي</string>
+    <string name="conflict_rename">إعادة تسمية تلقائية</string>
+    <string name="apply_to_all">تطبيق على الكل</string>
+    <string name="hide_to_bg">التشغيل بالخلفية</string>
+    <string name="collecting_files">جارٍ جمع الملفات…</string>
+
+    <!-- Viewers -->
+    <string name="viewer_image">عارض الصور</string>
+    <string name="viewer_gallery">المعرض</string>
+    <string name="viewer_text">محرر النص</string>
+    <string name="viewer_html">عارض HTML</string>
+    <string name="viewer_pdf">عارض PDF</string>
+    <string name="viewer_audio">مشغل الصوت</string>
+    <string name="viewer_video">مشغل الفيديو</string>
+    <string name="viewer_hex">محرر Hex</string>
+    <string name="viewer_sqlite">عارض SQLite</string>
+    <string name="viewer_apk">فاحص APK</string>
+    <string name="slideshow">عرض شرائح</string>
+    <string name="set_wallpaper">تعيين كخلفية</string>
+    <string name="rotate_left">تدوير</string>
+    <string name="exif_details">تفاصيل EXIF</string>
+
+    <!-- Tools -->
+    <string name="tool_disk_map">خريطة القرص</string>
+    <string name="tool_app_manager">مدير التطبيقات</string>
+    <string name="tool_wifi_share">مشاركة WiFi</string>
+    <string name="tool_vault">الخزنة المشفرة</string>
+    <string name="tool_sync">مزامنة الملفات</string>
+    <string name="tool_git">فاحص Git</string>
+    <string name="tool_recycle_bin">سلة المحذوفات</string>
+    <string name="tool_favorites">المفضلة</string>
+    <string name="tool_servers">الشبكة والسحابة</string>
+    <string name="tool_ssh">طرفية SSH</string>
+    <string name="tool_search">بحث الملفات</string>
+    <string name="tool_settings">الإعدادات</string>
+    <string name="tool_storage_access">أذونات التخزين</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_theme">السمة</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_black">أسود AMOLED</string>
+    <string name="settings_accent">اللون المميز</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_font_size">حجم الخط</string>
+    <string name="settings_icon_size">حجم الأيقونات</string>
+    <string name="settings_row_density">كثافة الصفوف</string>
+    <string name="settings_show_hidden">إظهار الملفات المخفية</string>
+    <string name="settings_clipboard_bar">إظهار شريط الحافظة</string>
+    <string name="settings_hidden_roots">العناصر الظاهرة في الجذر</string>
+    <string name="settings_root_mode">وضع الجذر (متقدم)</string>
+    <string name="settings_app_lock">قفل التطبيق</string>
+    <string name="settings_shortcuts">اختصارات لوحة المفاتيح</string>
+    <string name="settings_privacy_note">بدون إعلانات أو تتبع. جميع الميزات مفتوحة.</string>
+    <string name="settings_sort">الفرز</string>
+    <string name="sort_name">الاسم</string>
+    <string name="sort_size">الحجم</string>
+    <string name="sort_date">التاريخ</string>
+    <string name="sort_type">النوع</string>
+    <string name="folders_first">المجلدات أولاً</string>
+</resources>
