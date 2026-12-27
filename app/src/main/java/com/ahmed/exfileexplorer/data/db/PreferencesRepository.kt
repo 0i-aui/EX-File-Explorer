@@ -49,10 +49,10 @@ class PreferencesRepository(private val context: Context) {
         }
         AppSettings(
             themeMode = prefs[Keys.THEME_MODE] ?: "DARK",
-            accentKey = prefs[Keys.ACCENT_KEY] ?: "cobalt",
+            accentKey = prefs[Keys.ACCENT_KEY] ?: "amber",
             languageCode = prefs[Keys.LANGUAGE] ?: "en",
             fontScale = prefs[Keys.FONT_SCALE] ?: 1.0f,
-            iconSizeDp = prefs[Keys.ICON_SIZE] ?: 28,
+            iconSizeDp = prefs[Keys.ICON_SIZE] ?: 26,
             rowDensity = prefs[Keys.ROW_DENSITY] ?: 1,
             showHiddenFiles = prefs[Keys.SHOW_HIDDEN] ?: false,
             showClipboardBar = prefs[Keys.SHOW_CLIPBOARD] ?: true,

@@ -152,10 +152,10 @@ sealed interface ActiveOverlay {
 @Immutable
 data class AppSettings(
     val themeMode: String = "DARK",
-    val accentKey: String = "cobalt",
+    val accentKey: String = "amber",
     val languageCode: String = "en",
     val fontScale: Float = 1.0f,
-    val iconSizeDp: Int = 28,
+    val iconSizeDp: Int = 26,
     val rowDensity: Int = 1,
     val showHiddenFiles: Boolean = false,
     val showClipboardBar: Boolean = true,

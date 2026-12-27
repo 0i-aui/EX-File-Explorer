@@ -4,63 +4,67 @@ import androidx.compose.ui.graphics.Color
 
 enum class AppThemeMode(val label: String) {
     LIGHT("Light"),
-    DARK("Dark"),
+    DARK("Dark (Classic)"),
     BLACK("AMOLED Black")
 }
 
 enum class AccentPreset(val key: String, val label: String, val lightPrimary: Color, val darkPrimary: Color) {
-    COBALT("cobalt", "Cobalt Blue", Color(0xFF1A6EF5), Color(0xFF5B9DFF)),
-    TEAL("teal", "Nordic Teal", Color(0xFF0D8B8B), Color(0xFF3FD0D0)),
-    EMERALD("emerald", "Emerald", Color(0xFF15803D), Color(0xFF4ADE80)),
-    AMBER("amber", "Warm Amber", Color(0xFFC27100), Color(0xFFFBBF24)),
-    CORAL("coral", "Coral", Color(0xFFD04141), Color(0xFFFF7A7A)),
-    INDIGO("indigo", "Indigo", Color(0xFF4F46E5), Color(0xFF8C85FF))
+    AMBER("amber", "Classic Orange", Color(0xFFE67E00), Color(0xFFFF9800)),
+    COBALT("cobalt", "Holo Blue", Color(0xFF0288D1), Color(0xFF33B5E5)),
+    TEAL("teal", "Steel Teal", Color(0xFF00796B), Color(0xFF26A69A)),
+    EMERALD("emerald", "Classic Green", Color(0xFF2E7D32), Color(0xFF66BB6A)),
+    CORAL("coral", "Crimson", Color(0xFFC62828), Color(0xFFEF5350)),
+    INDIGO("indigo", "Slate Blue", Color(0xFF3949AB), Color(0xFF7986CB))
 }
 
-// Light Nordic-Slate surface hierarchy
-val LightCanvas = Color(0xFFF1F4F8)
+// Authentic classic dual-pane neutral light hierarchy (zero blue tint)
+val LightCanvas = Color(0xFFE0E0E0)
 val LightPaneActive = Color(0xFFFFFFFF)
-val LightPaneInactive = Color(0xFFEAEFF5)
-val LightRowAlt = Color(0xFFF7F9FC)
-val LightRibbon = Color(0xFFE4EBF3)
-val LightBorder = Color(0xFFD1DAE6)
-val LightTreeGuide = Color(0xFFCBD5E1)
-val LightTextPrimary = Color(0xFF0F172A)
-val LightTextSecondary = Color(0xFF475569)
+val LightPaneInactive = Color(0xFFE8E8E8)
+val LightRowAlt = Color(0xFFF5F5F5)
+val LightRibbon = Color(0xFFDCDCDC)
+val LightBorder = Color(0xFFBDBDBD)
+val LightTreeGuide = Color(0xFFB0B0B0)
+val LightTextPrimary = Color(0xFF141414)
+val LightTextSecondary = Color(0xFF5A5A5A)
 
-// Dark Slate surface hierarchy
-val DarkCanvas = Color(0xFF0E131B)
-val DarkPaneActive = Color(0xFF151C27)
-val DarkPaneInactive = Color(0xFF0B0F16)
-val DarkRowAlt = Color(0xFF121822)
-val DarkRibbon = Color(0xFF101620)
-val DarkBorder = Color(0xFF232F42)
-val DarkTreeGuide = Color(0xFF2D3B50)
-val DarkTextPrimary = Color(0xFFE6EDF7)
-val DarkTextSecondary = Color(0xFF94A3B8)
+// Authentic classic dual-pane neutral carbon/charcoal dark hierarchy (NO navy slate!)
+val DarkCanvas = Color(0xFF101010)
+val DarkPaneActive = Color(0xFF1E1E1E)
+val DarkPaneInactive = Color(0xFF121212)
+val DarkRowAlt = Color(0xFF191919)
+val DarkRibbon = Color(0xFF262626)
+val DarkBorder = Color(0xFF383838)
+val DarkTreeGuide = Color(0xFF4D4D4D)
+val DarkTextPrimary = Color(0xFFF2F2F2)
+val DarkTextSecondary = Color(0xFF9E9E9E)
 
-// AMOLED Pure Black surface hierarchy
+// AMOLED Pure Black hierarchy
 val BlackCanvas = Color(0xFF000000)
-val BlackPaneActive = Color(0xFF0A0D12)
-val BlackPaneInactive = Color(0xFF030406)
-val BlackRowAlt = Color(0xFF050709)
-val BlackRibbon = Color(0xFF07090D)
-val BlackBorder = Color(0xFF1B2430)
-val BlackTreeGuide = Color(0xFF263244)
-val BlackTextPrimary = Color(0xFFF1F5F9)
-val BlackTextSecondary = Color(0xFF8B99AE)
+val BlackPaneActive = Color(0xFF050505)
+val BlackPaneInactive = Color(0xFF000000)
+val BlackRowAlt = Color(0xFF0B0B0B)
+val BlackRibbon = Color(0xFF161616)
+val BlackBorder = Color(0xFF2B2B2B)
+val BlackTreeGuide = Color(0xFF3D3D3D)
+val BlackTextPrimary = Color(0xFFF5F5F5)
+val BlackTextSecondary = Color(0xFF9A9A9A)
 
-// File type semantic colors
-val TintFolder = Color(0xFFE5A024)
-val TintImage = Color(0xFF10B981)
-val TintVideo = Color(0xFF8B5CF6)
-val TintAudio = Color(0xFFEC4899)
-val TintArchive = Color(0xFFF59E0B)
-val TintCode = Color(0xFF0EA5E9)
-val TintPdf = Color(0xFFEF4444)
-val TintApk = Color(0xFF22C55E)
-val TintDb = Color(0xFF6366F1)
-val TintDoc = Color(0xFF3B82F6)
-val TintDanger = Color(0xFFDC2626)
-val TintWarning = Color(0xFFD97706)
-val TintSuccess = Color(0xFF16A34A)
+// Signature utility highlight accents
+val ClassicDestArrowBlue = Color(0xFF33B5E5)
+val ClassicDestArrowBlueLight = Color(0xFF0288D1)
+
+// Classic high-contrast file type semantic colors
+val TintFolder = Color(0xFFF5B400)
+val TintImage = Color(0xFF4CAF50)
+val TintVideo = Color(0xFFAB47BC)
+val TintAudio = Color(0xFFEC407A)
+val TintArchive = Color(0xFFFFA726)
+val TintCode = Color(0xFF29B6F6)
+val TintPdf = Color(0xFFEF5350)
+val TintApk = Color(0xFF7CB342)
+val TintDb = Color(0xFF7E57C2)
+val TintDoc = Color(0xFF42A5F5)
+val TintDanger = Color(0xFFD32F2F)
+val TintWarning = Color(0xFFF57C00)
+val TintSuccess = Color(0xFF43A047)

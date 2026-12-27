@@ -381,12 +381,11 @@ private fun PortraitPaneSwitcherBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .height(44.dp)
             .background(colors.ribbonBg)
             .border(width = 0.5.dp, color = colors.border)
-            .padding(start = 6.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)
             .testTag("destination_bar"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        verticalAlignment = Alignment.CenterVertically
     ) {
         PaneTabChip(
             label = "A",
@@ -394,7 +393,13 @@ private fun PortraitPaneSwitcherBar(
             selectedCount = leftPane.selectedCount,
             isActive = activePaneId == PaneId.LEFT,
             onClick = { onSelectPane(PaneId.LEFT) },
-            modifier = Modifier.weight(1f).testTag("tab_pane_left")
+            modifier = Modifier.weight(1f).fillMaxHeight().testTag("tab_pane_left")
+        )
+        Icon(
+            imageVector = if (activePaneId == PaneId.LEFT) Icons.AutoMirrored.Outlined.ArrowForward else Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = "Destination direction",
+            tint = colors.destinationBarFg,
+            modifier = Modifier.size(16.dp)
         )
         PaneTabChip(
             label = "B",
@@ -402,7 +407,7 @@ private fun PortraitPaneSwitcherBar(
             selectedCount = rightPane.selectedCount,
             isActive = activePaneId == PaneId.RIGHT,
             onClick = { onSelectPane(PaneId.RIGHT) },
-            modifier = Modifier.weight(1f).testTag("tab_pane_right")
+            modifier = Modifier.weight(1f).fillMaxHeight().testTag("tab_pane_right")
         )
         IconButton(
             onClick = onToggleSplit,
@@ -411,8 +416,8 @@ private fun PortraitPaneSwitcherBar(
             Icon(
                 imageVector = if (isSplitMode) Icons.Outlined.ViewCarousel else Icons.Outlined.ViewAgenda,
                 contentDescription = if (isSplitMode) "Switch to swipe mode" else "Show both panes (Split view)",
-                tint = if (isSplitMode) colors.accent else colors.textSecondary,
-                modifier = Modifier.size(20.dp)
+                tint = if (isSplitMode) colors.destinationBarFg else colors.textPrimary,
+                modifier = Modifier.size(19.dp)
             )
         }
         IconButton(
@@ -422,8 +427,8 @@ private fun PortraitPaneSwitcherBar(
             Icon(
                 imageVector = Icons.Outlined.SyncAlt,
                 contentDescription = "Mirror same folder",
-                tint = colors.textSecondary,
-                modifier = Modifier.size(19.dp)
+                tint = colors.textPrimary,
+                modifier = Modifier.size(18.dp)
             )
         }
     }
@@ -439,44 +444,54 @@ private fun PaneTabChip(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalTwinTreeColors.current
-    val bg = if (isActive) colors.accent.copy(alpha = if (colors.isDark) 0.24f else 0.14f) else Color.Transparent
-    val borderColor = if (isActive) colors.accent else colors.border
-    Row(
+    val bg = if (isActive) colors.activePaneBg else Color.Transparent
+    Box(
         modifier = modifier
-            .height(38.dp)
-            .clip(RoundedCornerShape(9.dp))
             .background(bg)
-            .border(width = if (isActive) 1.dp else 0.5.dp, color = borderColor, shape = RoundedCornerShape(9.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .size(18.dp)
-                .clip(RoundedCornerShape(5.dp))
-                .background(if (isActive) colors.accent else colors.border),
-            contentAlignment = Alignment.Center
+                .fillMaxSize()
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Box(
+                modifier = Modifier
+                    .size(16.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(if (isActive) colors.accent else colors.border),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = label,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isActive) (if (colors.isDark) Color(0xFF141414) else Color.White) else colors.textSecondary
+                )
+            }
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = label,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (isActive) MaterialTheme.colorScheme.onPrimary else colors.textSecondary
+                text = if (selectedCount > 0) "$title ($selectedCount)" else title,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = 12.sp,
+                    fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal
+                ),
+                color = if (isActive) colors.textPrimary else colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
         }
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text = if (selectedCount > 0) "$title ($selectedCount)" else title,
-            style = MaterialTheme.typography.labelLarge.copy(
-                fontSize = 12.sp,
-                fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal
-            ),
-            color = if (isActive) colors.textPrimary else colors.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
+        if (isActive) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(2.5.dp)
+                    .background(colors.destinationBarFg)
+            )
+        }
     }
 }
 
@@ -507,8 +522,8 @@ private fun PaneView(
             .fillMaxHeight()
             .background(if (isActive) colors.activePaneBg else colors.inactivePaneBg)
             .border(
-                width = if (isActive) 1.5.dp else 0.5.dp,
-                color = if (isActive) colors.accent.copy(alpha = 0.55f) else colors.border
+                width = if (isActive) 1.dp else 0.5.dp,
+                color = if (isActive) colors.accent.copy(alpha = 0.7f) else colors.border
             )
             .clickable(enabled = !isActive, onClick = onFocus)
             .testTag("pane_${pane.id.name.lowercase()}")

@@ -36,8 +36,8 @@ data class TwinTreeColors(
 @Immutable
 data class VisualDensityConfig(
     val fontScale: Float = 1.0f,
-    val iconSize: Dp = 28.dp,
-    val rowVerticalPadding: Dp = 8.dp
+    val iconSize: Dp = 26.dp,
+    val rowVerticalPadding: Dp = 5.dp
 )
 
 val LocalTwinTreeColors = staticCompositionLocalOf {
@@ -45,35 +45,36 @@ val LocalTwinTreeColors = staticCompositionLocalOf {
         activePaneBg = DarkPaneActive,
         inactivePaneBg = DarkPaneInactive,
         rowAltBg = DarkRowAlt,
-        selectedRowBg = Color(0xFF1E3252),
+        selectedRowBg = Color(0xFF3A2D14),
         ribbonBg = DarkRibbon,
         border = DarkBorder,
         treeGuide = DarkTreeGuide,
         textPrimary = DarkTextPrimary,
         textSecondary = DarkTextSecondary,
-        accent = AccentPreset.COBALT.darkPrimary,
-        destinationBarBg = Color(0xFF142848),
-        destinationBarFg = Color(0xFF9AC2FF),
+        accent = AccentPreset.AMBER.darkPrimary,
+        destinationBarBg = DarkRibbon,
+        destinationBarFg = ClassicDestArrowBlue,
         isDark = true
     )
 }
 
 val LocalVisualDensity = staticCompositionLocalOf { VisualDensityConfig() }
 
+// Crisp utilitarian shapes matching classic desktop/dual-pane file managers
 val AppShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(24.dp)
+    small = RoundedCornerShape(4.dp),
+    medium = RoundedCornerShape(6.dp),
+    large = RoundedCornerShape(8.dp),
+    extraLarge = RoundedCornerShape(12.dp)
 )
 
 @Composable
 fun TwinTreeTheme(
     themeMode: AppThemeMode = AppThemeMode.DARK,
-    accentPreset: AccentPreset = AccentPreset.COBALT,
+    accentPreset: AccentPreset = AccentPreset.AMBER,
     fontScale: Float = 1.0f,
-    iconSizeDp: Int = 28,
-    rowDensity: Int = 1, // 0=compact, 1=normal, 2=comfortable
+    iconSizeDp: Int = 26,
+    rowDensity: Int = 1, // 0=compact, 1=classic, 2=comfortable
     isRtl: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -85,9 +86,9 @@ fun TwinTreeTheme(
             AppThemeMode.LIGHT -> lightColorScheme(
                 primary = accent,
                 onPrimary = Color.White,
-                primaryContainer = accent.copy(alpha = 0.14f),
+                primaryContainer = accent.copy(alpha = 0.16f),
                 onPrimaryContainer = accent,
-                secondary = Color(0xFF475569),
+                secondary = ClassicDestArrowBlueLight,
                 onSecondary = Color.White,
                 background = LightCanvas,
                 onBackground = LightTextPrimary,
@@ -101,11 +102,11 @@ fun TwinTreeTheme(
             )
             AppThemeMode.DARK -> darkColorScheme(
                 primary = accent,
-                onPrimary = Color(0xFF06152B),
-                primaryContainer = accent.copy(alpha = 0.18f),
+                onPrimary = Color(0xFF141414),
+                primaryContainer = accent.copy(alpha = 0.22f),
                 onPrimaryContainer = accent,
-                secondary = Color(0xFF94A3B8),
-                onSecondary = Color(0xFF0E131B),
+                secondary = ClassicDestArrowBlue,
+                onSecondary = Color(0xFF101010),
                 background = DarkCanvas,
                 onBackground = DarkTextPrimary,
                 surface = DarkPaneActive,
@@ -114,14 +115,14 @@ fun TwinTreeTheme(
                 onSurfaceVariant = DarkTextSecondary,
                 outline = DarkBorder,
                 outlineVariant = DarkTreeGuide,
-                error = Color(0xFFF87171)
+                error = Color(0xFFEF5350)
             )
             AppThemeMode.BLACK -> darkColorScheme(
                 primary = accent,
                 onPrimary = Color.Black,
-                primaryContainer = accent.copy(alpha = 0.22f),
+                primaryContainer = accent.copy(alpha = 0.24f),
                 onPrimaryContainer = accent,
-                secondary = Color(0xFF8B99AE),
+                secondary = ClassicDestArrowBlue,
                 onSecondary = Color.Black,
                 background = BlackCanvas,
                 onBackground = BlackTextPrimary,
@@ -131,7 +132,7 @@ fun TwinTreeTheme(
                 onSurfaceVariant = BlackTextSecondary,
                 outline = BlackBorder,
                 outlineVariant = BlackTreeGuide,
-                error = Color(0xFFF87171)
+                error = Color(0xFFEF5350)
             )
         }
     }
@@ -142,45 +143,45 @@ fun TwinTreeTheme(
                 activePaneBg = LightPaneActive,
                 inactivePaneBg = LightPaneInactive,
                 rowAltBg = LightRowAlt,
-                selectedRowBg = accent.copy(alpha = 0.12f),
+                selectedRowBg = accent.copy(alpha = 0.16f),
                 ribbonBg = LightRibbon,
                 border = LightBorder,
                 treeGuide = LightTreeGuide,
                 textPrimary = LightTextPrimary,
                 textSecondary = LightTextSecondary,
                 accent = accent,
-                destinationBarBg = accent.copy(alpha = 0.10f),
-                destinationBarFg = accent,
+                destinationBarBg = Color(0xFFCFD8DC),
+                destinationBarFg = ClassicDestArrowBlueLight,
                 isDark = false
             )
             AppThemeMode.DARK -> TwinTreeColors(
                 activePaneBg = DarkPaneActive,
                 inactivePaneBg = DarkPaneInactive,
                 rowAltBg = DarkRowAlt,
-                selectedRowBg = accent.copy(alpha = 0.18f),
+                selectedRowBg = accent.copy(alpha = 0.22f),
                 ribbonBg = DarkRibbon,
                 border = DarkBorder,
                 treeGuide = DarkTreeGuide,
                 textPrimary = DarkTextPrimary,
                 textSecondary = DarkTextSecondary,
                 accent = accent,
-                destinationBarBg = accent.copy(alpha = 0.16f),
-                destinationBarFg = accent,
+                destinationBarBg = DarkRibbon,
+                destinationBarFg = ClassicDestArrowBlue,
                 isDark = true
             )
             AppThemeMode.BLACK -> TwinTreeColors(
                 activePaneBg = BlackPaneActive,
                 inactivePaneBg = BlackPaneInactive,
                 rowAltBg = BlackRowAlt,
-                selectedRowBg = accent.copy(alpha = 0.22f),
+                selectedRowBg = accent.copy(alpha = 0.25f),
                 ribbonBg = BlackRibbon,
                 border = BlackBorder,
                 treeGuide = BlackTreeGuide,
                 textPrimary = BlackTextPrimary,
                 textSecondary = BlackTextSecondary,
                 accent = accent,
-                destinationBarBg = accent.copy(alpha = 0.18f),
-                destinationBarFg = accent,
+                destinationBarBg = BlackRibbon,
+                destinationBarFg = ClassicDestArrowBlue,
                 isDark = true
             )
         }
@@ -188,13 +189,13 @@ fun TwinTreeTheme(
 
     val densityConfig = remember(fontScale, iconSizeDp, rowDensity) {
         val rowPad = when (rowDensity) {
-            0 -> 5.dp
-            2 -> 12.dp
-            else -> 8.dp
+            0 -> 3.dp
+            2 -> 8.dp
+            else -> 5.dp
         }
         VisualDensityConfig(
             fontScale = fontScale.coerceIn(0.85f, 1.35f),
-            iconSize = iconSizeDp.coerceIn(20, 40).dp,
+            iconSize = iconSizeDp.coerceIn(20, 38).dp,
             rowVerticalPadding = rowPad
         )
     }

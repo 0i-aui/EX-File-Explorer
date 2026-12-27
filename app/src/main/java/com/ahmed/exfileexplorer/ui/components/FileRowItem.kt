@@ -86,6 +86,7 @@ import com.ahmed.exfileexplorer.ui.theme.TintApk
 import com.ahmed.exfileexplorer.ui.theme.TintArchive
 import com.ahmed.exfileexplorer.ui.theme.TintAudio
 import com.ahmed.exfileexplorer.ui.theme.TintCode
+import com.ahmed.exfileexplorer.ui.theme.TintDanger
 import com.ahmed.exfileexplorer.ui.theme.TintDb
 import com.ahmed.exfileexplorer.ui.theme.TintDoc
 import com.ahmed.exfileexplorer.ui.theme.TintFolder
@@ -127,8 +128,9 @@ fun FileRowItem(
     val primaryTextColor = if (contentAlpha < 1f) colors.textPrimary.copy(alpha = contentAlpha) else colors.textPrimary
     val secondaryTextColor = if (contentAlpha < 1f) colors.textSecondary.copy(alpha = contentAlpha) else colors.textSecondary
 
-    val indentUnit = 16.dp
+    val indentUnit = 15.dp
     val guideColor = colors.treeGuide
+    val dividerColor = colors.border.copy(alpha = 0.6f)
 
     Row(
         modifier = modifier
@@ -139,6 +141,13 @@ fun FileRowItem(
                 onLongClick = onLongPress
             )
             .drawBehind {
+                // Classic hairline row separator (zero extra Compose layout nodes!)
+                drawLine(
+                    color = dividerColor,
+                    start = Offset(0f, size.height - 0.5.dp.toPx()),
+                    end = Offset(size.width, size.height - 0.5.dp.toPx()),
+                    strokeWidth = 0.5.dp.toPx()
+                )
                 // Draw subtle vertical tree indentation guides for nested expanded folders
                 if (!isRoot && item.depth > 0) {
                     val stepPx = indentUnit.toPx()
@@ -167,7 +176,7 @@ fun FileRowItem(
                 }
             }
             .padding(
-                start = if (isRoot) 10.dp else (4.dp + indentUnit * item.depth),
+                start = if (isRoot) 8.dp else (2.dp + indentUnit * item.depth),
                 end = 2.dp,
                 top = density.rowVerticalPadding,
                 bottom = density.rowVerticalPadding
@@ -216,25 +225,18 @@ fun FileRowItem(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(density.iconSize)
-                        .clip(RoundedCornerShape(6.dp))
-                        .border(0.5.dp, colors.border, RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(3.dp))
+                        .border(0.5.dp, colors.border, RoundedCornerShape(3.dp))
                 )
             } else {
+                // Classic X-plore flat borderless icon directly on the row (no rounded pill box)
                 val iconTint = if (contentAlpha < 1f) tint.copy(alpha = contentAlpha) else tint
-                Box(
-                    modifier = Modifier
-                        .size(density.iconSize)
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(tint.copy(alpha = if (isRoot) 0.16f else 0.12f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = iconVec,
-                        contentDescription = item.name,
-                        tint = iconTint,
-                        modifier = Modifier.size((density.iconSize.value * 0.66f).dp)
-                    )
-                }
+                Icon(
+                    imageVector = iconVec,
+                    contentDescription = item.name,
+                    tint = iconTint,
+                    modifier = Modifier.size((density.iconSize.value * 0.88f).dp)
+                )
             }
 
             if (item.hasMultipleHandlers && !item.isDirectory) {
@@ -295,9 +297,9 @@ fun FileRowItem(
                             progress = { fraction },
                             modifier = Modifier
                                 .weight(1f)
-                                .height(4.dp)
-                                .clip(RoundedCornerShape(2.dp)),
-                            color = if (fraction > 0.9f) TintWarning else colors.accent,
+                                .height(3.dp)
+                                .clip(RoundedCornerShape(1.dp)),
+                            color = if (fraction > 0.9f) TintDanger else colors.accent,
                             trackColor = colors.border
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -340,13 +342,13 @@ fun FileRowItem(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(22.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .size(20.dp)
+                        .clip(RoundedCornerShape(3.dp))
                         .background(if (item.isChecked) colors.accent else Color.Transparent)
                         .border(
                             width = if (item.isChecked) 0.dp else 1.5.dp,
-                            color = if (item.isChecked) colors.accent else colors.textSecondary.copy(alpha = 0.55f),
-                            shape = RoundedCornerShape(6.dp)
+                            color = if (item.isChecked) colors.accent else colors.textSecondary.copy(alpha = 0.65f),
+                            shape = RoundedCornerShape(3.dp)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -354,8 +356,8 @@ fun FileRowItem(
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = "Marked",
-                            tint = Color.White,
-                            modifier = Modifier.size(15.dp)
+                            tint = if (colors.isDark) Color(0xFF141414) else Color.White,
+                            modifier = Modifier.size(14.dp)
                         )
                     }
                 }
@@ -392,7 +394,7 @@ private fun iconAndTintFor(item: FileItem): Pair<ImageVector, Color> {
         }
     }
     if (item.isDirectory) {
-        return (if (item.isExpanded) Icons.Rounded.Folder else Icons.Outlined.Folder) to TintFolder
+        return Icons.Rounded.Folder to TintFolder
     }
     return when {
         item.isImage -> Icons.Outlined.Image to TintImage

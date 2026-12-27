@@ -180,7 +180,7 @@ private fun TwinTreeRoot(vm: MainViewModel) {
         AppThemeMode.entries.find { it.name == settings.themeMode } ?: AppThemeMode.DARK
     }
     val accentPreset = remember(settings.accentKey) {
-        AccentPreset.entries.find { it.key == settings.accentKey } ?: AccentPreset.COBALT
+        AccentPreset.entries.find { it.key == settings.accentKey } ?: AccentPreset.AMBER
     }
     val centerActions = remember(settings.centerBarIds) {
         settings.centerBarIds.mapNotNull { CenterAction.fromId(it) }.ifEmpty { CenterAction.defaultBar }

@@ -18,9 +18,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,10 +39,9 @@ import com.ahmed.exfileexplorer.data.model.CenterAction
 import com.ahmed.exfileexplorer.ui.theme.LocalTwinTreeColors
 
 /**
- * Signature center button ribbon sitting between panes:
- * - Vertical in landscape/tablet or portrait single-pane mode
- * - Horizontal in portrait stacked split-pane mode
- * Tap runs primary action; long-press triggers alternate action with haptic feedback.
+ * Classic flat utility center action bar:
+ * - Vertical graphite strip between panes (landscape/tablet) or right edge (portrait single)
+ * - Horizontal strip between stacked panes (portrait split mode)
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -59,15 +60,13 @@ fun CenterButtonBar(
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .height(48.dp)
                 .background(colors.ribbonBg)
                 .border(width = 0.5.dp, color = colors.border)
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 4.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                .horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            actions.forEach { action ->
+            actions.forEachIndexed { idx, action ->
                 ActionRibbonButton(
                     action = action,
                     enabled = isActionEnabled(action),
@@ -76,23 +75,24 @@ fun CenterButtonBar(
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onActionLongPress(action)
                     },
-                    modifier = Modifier.width(52.dp).height(48.dp)
+                    modifier = Modifier.width(54.dp).height(48.dp)
                 )
+                if (idx < actions.lastIndex) {
+                    VerticalDivider(color = colors.border.copy(alpha = 0.45f), thickness = 0.5.dp)
+                }
             }
         }
     } else {
         Column(
             modifier = modifier
-                .width(56.dp)
+                .width(52.dp)
                 .fillMaxHeight()
                 .background(colors.ribbonBg)
                 .border(width = 0.5.dp, color = colors.border)
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = 4.dp, horizontal = 3.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            actions.forEach { action ->
+            actions.forEachIndexed { idx, action ->
                 ActionRibbonButton(
                     action = action,
                     enabled = isActionEnabled(action),
@@ -101,8 +101,11 @@ fun CenterButtonBar(
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onActionLongPress(action)
                     },
-                    modifier = Modifier.width(50.dp).height(50.dp)
+                    modifier = Modifier.width(52.dp).height(50.dp)
                 )
+                if (idx < actions.lastIndex) {
+                    HorizontalDivider(color = colors.border.copy(alpha = 0.45f), thickness = 0.5.dp)
+                }
             }
         }
     }
@@ -123,7 +126,7 @@ private fun ActionRibbonButton(
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(2.dp))
             .combinedClickable(
                 enabled = enabled,
                 onClick = onTap,
@@ -138,14 +141,14 @@ private fun ActionRibbonButton(
             imageVector = action.icon,
             contentDescription = action.label,
             tint = contentTint,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(19.dp)
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = action.label,
             style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 9.5.sp,
-                fontWeight = FontWeight.Medium
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Normal
             ),
             color = labelTint,
             maxLines = 1,
